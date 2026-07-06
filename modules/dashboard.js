@@ -4,7 +4,7 @@
 
 import { getAll, put, getProfile, saveProfile } from './store.js';
 import { el, clear, toast, navigate, todayStr } from './ui.js';
-import { taskRow, focusMinutesByTask } from './tasks.js';
+import { taskRow, focusMinutesByTask, notesByTaskMap } from './tasks.js';
 import { getDailyNote, editNoteModal } from './notes.js';
 import { sameLocalDay } from './timer.js';
 
@@ -19,12 +19,13 @@ export async function renderDashboard(root) {
   const rerender = () => renderDashboard(root);
   const today = todayStr();
 
-  const [tasks, sessions, profile, dailyNote, focusMap] = await Promise.all([
+  const [tasks, sessions, profile, dailyNote, focusMap, noteMap] = await Promise.all([
     getAll('tasks'),
     getAll('focusSessions'),
     getProfile(),
     getDailyNote(today),
     focusMinutesByTask(),
+    notesByTaskMap(),
   ]);
 
   const dueToday = tasks.filter((t) => t.dueDate === today && !t.done);
@@ -100,7 +101,7 @@ export async function renderDashboard(root) {
     ]),
     el('section', { class: 'panel' },
       todayList.length
-        ? todayList.map((t) => taskRow(t, { focusMin: focusMap[t.id], onchange: rerender }))
+        ? todayList.map((t) => taskRow(t, { focusMin: focusMap[t.id], linkedNotes: noteMap[t.id], onchange: rerender }))
         : [el('p', { class: 'muted small' }, doneToday.length ? 'All done for today.' : 'Nothing due today. Capture something above.')]
     )
   );

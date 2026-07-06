@@ -368,6 +368,86 @@ h4 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: 
 /* ---------- notes ---------- */
 .note-body-preview { color: var(--text-2); }
 
+/* Note list card: vertical — title, body preview, then a footer of chips
+   (date + linked task) along the bottom, so a long task title never squeezes
+   the note text into the side. */
+.note-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.08s, box-shadow 0.15s, border-color 0.15s;
+}
+.note-card:hover { box-shadow: var(--shadow-md); border-color: var(--border-strong); }
+.note-card:active { transform: scale(0.99); }
+.note-card h3 { font-size: 16px; font-weight: 600; }
+.note-card .note-body-preview {
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.note-footer { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+/* Linked-task chip: rounded, accent-tinted, with a status glyph. Goes green
+   with a struck title once the task is done. Shared by note cards and the
+   task editor preview. */
+.task-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: none;
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+.task-chip.done { color: var(--good); background: var(--good-soft); }
+.task-chip.done .task-chip-title { text-decoration: line-through; }
+.task-chip-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Linked-note chip shown on a task row — tappable to open the note. Quieter
+   than the task chip (neutral surface) so it reads as secondary metadata. */
+.note-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: none;
+  border-radius: 999px;
+  padding: 3px 9px;
+  cursor: pointer;
+  transition: color 0.12s, background 0.12s, transform 0.08s;
+}
+.note-chip:hover { color: var(--accent); background: var(--accent-soft); }
+.note-chip:active { transform: scale(0.97); }
+.note-chip-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+
+/* Shared chip glyph sizing (task + note chips). */
+.chip-ico { display: inline-flex; flex-shrink: 0; }
+.task-chip .chip-ico svg { width: 13px; height: 13px; }
+.note-chip .chip-ico svg { width: 12px; height: 12px; }
+.chip-ico svg { stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
 /* ---------- timer ---------- */
 .timer-wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; padding-top: 8px; }
 .timer-ring {

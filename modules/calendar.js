@@ -3,7 +3,7 @@
 
 import { getAll, put, remove } from './store.js';
 import { el, clear, toast, navigate, openModal, todayStr, addDays, parseDate, dateStr, fmtDay } from './ui.js';
-import { taskRow, focusMinutesByTask, editTaskModal } from './tasks.js';
+import { taskRow, focusMinutesByTask, editTaskModal, notesByTaskMap } from './tasks.js';
 import { getDailyNote, editNoteModal } from './notes.js';
 
 function fmtTime(t) {
@@ -108,11 +108,12 @@ export async function renderCalendar(root, { mode = 'day', date = todayStr() } =
 async function renderDay(root, date) {
   // Modals mutate data, then redraw the whole view (head + seg included).
   const rerender = () => renderCalendar(root, { mode: 'day', date });
-  const [tasks, events, focusMap, dailyNote] = await Promise.all([
+  const [tasks, events, focusMap, dailyNote, noteMap] = await Promise.all([
     getAll('tasks'),
     getAll('events'),
     focusMinutesByTask(),
     getDailyNote(date),
+    notesByTaskMap(),
   ]);
 
   const dayTasks = tasks.filter((t) => t.dueDate === date);
@@ -150,7 +151,7 @@ async function renderDay(root, date) {
     ]),
     el('section', { class: 'panel' },
       dayTasks.length
-        ? dayTasks.map((t) => taskRow(t, { focusMin: focusMap[t.id], onchange: rerender, showDue: false }))
+        ? dayTasks.map((t) => taskRow(t, { focusMin: focusMap[t.id], linkedNotes: noteMap[t.id], onchange: rerender, showDue: false }))
         : [el('p', { class: 'muted small' }, 'Nothing due this day.')]
     ),
 
