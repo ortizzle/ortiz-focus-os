@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f7f9f8" />
+  <title>Ortiz Focus OS</title>
+  <meta name="description" content="Chris Ortiz's personal productivity system — tasks, calendar, notes, and focus timer, connected." />
+
+  <!-- PWA -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <div class="app-topbar">
+      <span class="wordmark">
+        <!-- Provisional mark: stopwatch in the family's crafted-line style. -->
+        <svg class="wordmark-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.25"/><path d="M12 9.75v3.75l2.6 1.9"/><path d="M9.75 3.25h4.5"/><path d="M12 3.25v3"/></svg>
+        Ortiz&nbsp;Focus&nbsp;OS
+      </span>
+      <span class="topbar-actions">
+        <span id="header-sync" class="header-sync" title="Sync status"></span>
+        <a class="topbar-icon" href="#/settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>
+        </a>
+      </span>
+    </div>
+
+    <main id="view" class="view"></main>
+
+    <nav class="tabbar">
+      <a class="tab" data-tab="home" href="#/home">
+        <span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 3.5 20.5 11"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg></span><span class="tab-label">Home</span>
+      </a>
+      <a class="tab" data-tab="tasks" href="#/tasks">
+        <span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5l1.6 1.6L8.7 5"/><path d="M11.5 6.5H20"/><path d="M4 12.5l1.6 1.6 3.1-3.1"/><path d="M11.5 12.5H20"/><path d="M4.5 18.5h3.5"/><path d="M11.5 18.5H20"/></svg></span><span class="tab-label">Tasks</span>
+      </a>
+      <a class="tab" data-tab="calendar" href="#/calendar">
+        <span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path d="M3.5 10.5h17"/><path d="M8 3.25v3.5M16 3.25v3.5"/></svg></span><span class="tab-label">Calendar</span>
+      </a>
+      <a class="tab" data-tab="notes" href="#/notes">
+        <span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14.5 3.5V8H19"/><path d="M9 13h6M9 16.5h4"/></svg></span><span class="tab-label">Notes</span>
+      </a>
+      <a class="tab" data-tab="timer" href="#/timer">
+        <span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.25"/><path d="M12 9.75v3.75l2.6 1.9"/><path d="M9.75 3.25h4.5"/><path d="M12 3.25v3"/></svg></span><span class="tab-label">Timer</span>
+      </a>
+    </nav>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
