@@ -18,6 +18,10 @@ node .claude/serve.js   # serves on http://localhost:8124
 (Any static file server works; a server is needed because ES modules don't
 load over `file://`.)
 
+To preview the whole suite on one origin — required for the Home OS hub's
+cross-app IndexedDB reads — run `node .claude/serve-suite.js` (port 8123): it
+mounts all three sibling checkouts at their GitHub Pages paths.
+
 ## The connected thread
 
 - A task's due date surfaces it on the **calendar**.
