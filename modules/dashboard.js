@@ -1,8 +1,8 @@
 // dashboard.js — Home: the "connected" surface. Today's due tasks, today's
-// daily note, today's focus minutes, quick capture, streak. De-gamified:
-// streak + simple counts only.
+// daily note, today's focus minutes, quick capture. De-gamified:
+// simple counts only.
 
-import { getAll, put, getProfile, saveProfile } from './store.js';
+import { getAll, put } from './store.js';
 import { el, clear, toast, navigate, todayStr } from './ui.js';
 import { taskRow, focusMinutesByTask, notesByTaskMap } from './tasks.js';
 import { getDailyNote, editNoteModal } from './notes.js';
@@ -19,10 +19,9 @@ export async function renderDashboard(root) {
   const rerender = () => renderDashboard(root);
   const today = todayStr();
 
-  const [tasks, sessions, profile, dailyNote, focusMap, noteMap] = await Promise.all([
+  const [tasks, sessions, dailyNote, focusMap, noteMap] = await Promise.all([
     getAll('tasks'),
     getAll('focusSessions'),
-    getProfile(),
     getDailyNote(today),
     focusMinutesByTask(),
     notesByTaskMap(),
@@ -31,6 +30,7 @@ export async function renderDashboard(root) {
   const dueToday = tasks.filter((t) => t.dueDate === today && !t.done);
   const doneToday = tasks.filter((t) => t.done && t.doneAt && sameLocalDay(t.doneAt, today));
   const overdue = tasks.filter((t) => t.dueDate && t.dueDate < today && !t.done);
+  const openTasks = tasks.filter((t) => !t.done);
   const focusToday = sessions
     .filter((s) => s.completed && s.startedAt && sameLocalDay(s.startedAt, today))
     .reduce((sum, s) => sum + (s.durationMin || 0), 0);
@@ -39,9 +39,9 @@ export async function renderDashboard(root) {
   root.append(
     el('p', { class: 'greeting' }, greeting()),
     el('div', { class: 'stat-row' }, [
-      el('div', { class: 'stat' }, [
-        el('div', { class: 'stat-value' }, profile.streak || 0),
-        el('div', { class: 'stat-label' }, 'day streak'),
+      el('button', { class: 'stat stat-btn', onclick: () => navigate('#/tasks') }, [
+        el('div', { class: 'stat-value' }, openTasks.length),
+        el('div', { class: 'stat-label' }, 'open tasks'),
       ]),
       el('button', { class: 'stat stat-btn', onclick: () => navigate('#/timer') }, [
         el('div', { class: 'stat-value' }, focusToday),
@@ -125,19 +125,4 @@ export async function renderDashboard(root) {
     // ----- focus shortcut -----
     el('button', { class: 'btn full', onclick: () => navigate('#/timer') }, focusToday ? 'Start another focus session' : 'Start a focus session')
   );
-}
-
-// Day-used streak: called once per boot. Consecutive-day counter, resets
-// after a missed day. No XP, no levels — by design.
-export async function touchStreak() {
-  const profile = await getProfile();
-  const today = todayStr();
-  if (profile.lastActiveDate === today) return profile;
-  const yesterday = (() => {
-    const d = new Date();
-    d.setDate(d.getDate() - 1);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  })();
-  const streak = profile.lastActiveDate === yesterday ? (profile.streak || 0) + 1 : 1;
-  return saveProfile({ ...profile, streak, lastActiveDate: today });
 }

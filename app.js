@@ -10,12 +10,13 @@ import {
   onSyncStatus,
   exportSnapshot,
 } from './modules/store.js';
-import { renderDashboard, touchStreak } from './modules/dashboard.js';
+import { renderDashboard } from './modules/dashboard.js';
 import { renderTasks } from './modules/tasks.js';
 import { renderCalendar } from './modules/calendar.js';
 import { renderNotes } from './modules/notes.js';
 import { renderTimer, initTimer } from './modules/timer.js';
 import { el, clear, toast, navigate, todayStr } from './modules/ui.js';
+import { applyAccentIcon } from './modules/icon.js';
 
 const view = document.getElementById('view');
 
@@ -31,9 +32,11 @@ function applyTheme() {
   const pref = s.theme || 'auto';
   const dark = pref === 'dark' || (pref === 'auto' && darkQuery.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.documentElement.dataset.accent = ACCENTS.includes(s.accent) ? s.accent : 'blue';
+  const accent = ACCENTS.includes(s.accent) ? s.accent : 'blue';
+  document.documentElement.dataset.accent = accent;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', dark ? '#0f1513' : '#f7f9f8');
+  applyAccentIcon(accent);
 }
 
 darkQuery.addEventListener('change', () => {
@@ -184,7 +187,6 @@ async function boot() {
   // A storage failure must degrade, never blank the app.
   try {
     await initStore();
-    await touchStreak();
     await initTimer(); // settles a session that finished while the app was closed
   } catch (err) {
     console.error('initStore failed', err);

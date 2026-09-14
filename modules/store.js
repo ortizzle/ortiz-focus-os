@@ -125,12 +125,10 @@ export async function remove(store, id) {
 
 const PROFILE_ID = 'me';
 
-// De-gamified on purpose: streak + counts only, no XP/level/achievements.
+// De-gamified on purpose: counts only, no XP/level/achievements.
 export function defaultProfile() {
   return {
     id: PROFILE_ID,
-    streak: 0,
-    lastActiveDate: null,
     totalFocusMinutes: 0,
     createdAt: now(),
     updatedAt: now(),
