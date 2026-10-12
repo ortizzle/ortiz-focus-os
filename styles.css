@@ -498,6 +498,9 @@ select.input { appearance: none; }
 .check-label { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 10px; cursor: pointer; }
 
 .settings-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.drive-panel { margin-top: 14px; }
+.ortiz-drive .btn, .drive-bar { min-height: 48px; }
+.drive-slot .drive-bar { margin: 0 0 14px; }
 .accent-row { display: flex; gap: 10px; margin-bottom: 10px; }
 .accent-dot {
   width: 30px; height: 30px;

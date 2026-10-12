@@ -36,8 +36,10 @@ export async function renderDashboard(root) {
     .reduce((sum, s) => sum + (s.durationMin || 0), 0);
 
   // ----- header + stats -----
+  const driveSlot = el('div', { class: 'drive-slot' });
   root.append(
     el('p', { class: 'greeting' }, greeting()),
+    driveSlot,
     el('div', { class: 'stat-row' }, [
       el('button', { class: 'stat stat-btn', onclick: () => navigate('#/tasks') }, [
         el('div', { class: 'stat-value' }, openTasks.length),
@@ -125,4 +127,6 @@ export async function renderDashboard(root) {
     // ----- focus shortcut -----
     el('button', { class: 'btn full', onclick: () => navigate('#/timer') }, focusToday ? 'Start another focus session' : 'Start a focus session')
   );
+
+  window.OrtizDrive?.mountBar(driveSlot, { className: 'btn full drive-bar' });
 }
