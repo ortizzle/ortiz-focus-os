@@ -107,7 +107,19 @@ export async function put(store, record, { touch = true } = {}) {
   if (touch) rec.updatedAt = now();
   await reqToPromise((await tx(store, 'readwrite')).put(rec));
   scheduleSync();
+  emitChange();
   return rec;
+}
+
+const changeListeners = new Set();
+
+export function onDataChange(fn) {
+  changeListeners.add(fn);
+  return () => changeListeners.delete(fn);
+}
+
+function emitChange() {
+  changeListeners.forEach((fn) => fn());
 }
 
 export async function remove(store, id) {
@@ -119,6 +131,7 @@ export async function remove(store, id) {
     await put('tombstones', { id: `${store}:${id}`, store, recordId: id, deletedAt: now() });
   }
   scheduleSync();
+  emitChange();
 }
 
 // ---------- profile singleton ----------

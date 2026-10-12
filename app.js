@@ -8,6 +8,7 @@ import {
   pullFromGist,
   pushToGist,
   onSyncStatus,
+  onDataChange,
   exportSnapshot,
 } from './modules/store.js';
 import { renderDashboard } from './modules/dashboard.js';
@@ -137,7 +138,12 @@ function renderSettings(root) {
       el('button', { class: 'btn btn-primary', onclick: onSave }, 'Save'),
       el('button', { class: 'btn', onclick: onSyncNow, disabled: syncConfigured() ? null : 'disabled' }, 'Sync now'),
       el('button', { class: 'btn', onclick: onExport }, 'Export JSON'),
-    ])
+    ]),
+
+    window.OrtizDrive &&
+      el('section', { class: 'panel drive-panel' }, [
+        window.OrtizDrive.settingsBlock({ labelTag: 'h4', labelClass: 'drive-label', buttonClass: 'btn full', hintClass: 'muted small' }),
+      ])
   );
 
   async function onSave() {
@@ -167,6 +173,48 @@ function renderSettings(root) {
   }
 }
 
+// ---------- Google Drive copy ----------
+
+// OrtizDrive reads the data synchronously, but it lives in IndexedDB — so a
+// copy of the export snapshot is kept here and refreshed after every load,
+// write and sync. Same shape as Export JSON, so a Drive file restores the
+// same way.
+let driveSnapshot = null;
+let driveTimer = null;
+
+async function refreshDriveSnapshot() {
+  const snap = await exportSnapshot();
+  // exportSnapshot stamps now(); the newest record time keeps the content
+  // fingerprint stable, so an unchanged reload doesn't upload again.
+  const stamps = Object.values(snap.data).flat().map((r) => r.updatedAt || r.deletedAt || '');
+  driveSnapshot = { ...snap, updatedAt: stamps.sort().pop() || null };
+  window.OrtizDrive.check();
+}
+
+function scheduleDriveRefresh() {
+  clearTimeout(driveTimer);
+  driveTimer = setTimeout(() => refreshDriveSnapshot().catch((e) => console.warn('Drive snapshot failed', e)), 800);
+}
+
+function initDrive() {
+  if (!window.OrtizDrive) return;
+  window.OrtizDrive.init({
+    app: 'Focus OS',
+    prefix: 'focus-os',
+    getData: () => {
+      if (!driveSnapshot) throw new Error('not loaded yet');
+      return structuredClone(driveSnapshot);
+    },
+    toast: (msg) => toast(msg),
+    onChange: () => {
+      const slot = document.querySelector('.drive-slot');
+      if (slot) window.OrtizDrive.mountBar(slot, { className: 'btn full drive-bar' });
+    },
+  });
+  onDataChange(scheduleDriveRefresh);
+  onSyncStatus((st) => st === 'synced' && scheduleDriveRefresh());
+}
+
 // ---------- boot ----------
 
 async function boot() {
@@ -192,6 +240,9 @@ async function boot() {
     console.error('initStore failed', err);
     toast(`Storage error — some data may be unavailable (${err?.message || err})`, 'error');
   }
+
+  initDrive();
+  scheduleDriveRefresh();
 
   window.addEventListener('hashchange', router);
   await router();

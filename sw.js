@@ -4,7 +4,7 @@
 // (Cache-first caused a real stuck-update bug in Ortiz Learning OS — keep
 // this strategy.)
 
-const CACHE = 'ofos-shell-v2';
+const CACHE = 'ofos-shell-v3';
 const SHELL = [
   './',
   './index.html',
@@ -18,6 +18,7 @@ const SHELL = [
   './modules/notes.js',
   './modules/timer.js',
   './modules/dashboard.js',
+  './ortiz-drive.js',
 ];
 
 self.addEventListener('install', (e) => {
